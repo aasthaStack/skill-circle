@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
+import { Route, Routes, useNavigate } from 'react-router-dom'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import HowItWorks from './components/HowItWorks.jsx'
@@ -7,31 +8,40 @@ import PopularSkills from './components/PopularSkills.jsx'
 import WhySkillCircle from './components/WhySkillCircle.jsx'
 import CallToAction from './components/CallToAction.jsx'
 import Footer from './components/Footer.jsx'
+import { LoginPage, RegisterPage } from './pages/AuthPage.jsx'
+import { useAuth } from './context/AuthContext.jsx'
 
-const placeholderCopy = {
-  join: {
-    title: 'Your next chapter starts soon.',
-    message:
-      'Skill Circle is getting ready to bring curious learners and generous teachers together. Sign-up will be available in a future update.',
-  },
-  login: {
-    title: 'Member sign-in is coming soon.',
-    message:
-      'This homepage is a preview of Skill Circle. Member accounts and sign-in are not part of this module.',
-  },
-  contact: {
-    title: 'We would love to hear from you.',
-    message:
-      'Contact details will be added in a future update. No contact channel is available in this preview yet.',
-  },
+const contactCopy = {
+  title: 'We would love to hear from you.',
+  message:
+    'Contact details will be added in a future update. No contact channel is available in this preview yet.',
+}
+
+function HomePage({ onRegister, onLogin, onContact, onLogout }) {
+  return (
+    <>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <Navbar onLogin={onLogin} onJoin={onRegister} onLogout={onLogout} />
+      <main id="main-content">
+        <Hero onJoin={onRegister} />
+        <HowItWorks />
+        <PopularSkills />
+        <WhySkillCircle />
+        <CallToAction onJoin={onRegister} />
+      </main>
+      <Footer onContact={onContact} />
+    </>
+  )
 }
 
 function App() {
-  const [dialog, setDialog] = useState(null)
+  const navigate = useNavigate()
+  const { logout } = useAuth()
+  const [contactOpen, setContactOpen] = useState(false)
   const dialogRef = useRef(null)
 
   useEffect(() => {
-    if (!dialog) return undefined
+    if (!contactOpen) return undefined
 
     const previouslyFocused = document.activeElement
     const closeButton = dialogRef.current?.querySelector('button')
@@ -39,7 +49,7 @@ function App() {
 
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
-        setDialog(null)
+        setContactOpen(false)
         return
       }
 
@@ -64,25 +74,36 @@ function App() {
       window.removeEventListener('keydown', handleKeyDown)
       previouslyFocused?.focus()
     }
-  }, [dialog])
+  }, [contactOpen])
+
+  async function handleLogout() {
+    await logout()
+    navigate('/')
+  }
 
   return (
     <>
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navbar onLogin={() => setDialog('login')} onJoin={() => setDialog('join')} />
-      <main id="main-content">
-        <Hero onJoin={() => setDialog('join')} />
-        <HowItWorks />
-        <PopularSkills />
-        <WhySkillCircle />
-        <CallToAction onJoin={() => setDialog('join')} />
-      </main>
-      <Footer onContact={() => setDialog('contact')} />
-      {dialog && (
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <HomePage
+              onContact={() => setContactOpen(true)}
+              onLogin={() => navigate('/login')}
+              onRegister={() => navigate('/register')}
+              onLogout={handleLogout}
+            />
+          }
+        />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Routes>
+
+      {contactOpen && (
         <div
           className="dialog-backdrop"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setDialog(null)
+            if (event.target === event.currentTarget) setContactOpen(false)
           }}
         >
           <section
@@ -96,17 +117,17 @@ function App() {
             <button
               aria-label="Close dialog"
               className="dialog-close"
-              onClick={() => setDialog(null)}
+              onClick={() => setContactOpen(false)}
               type="button"
             >
               <X aria-hidden="true" size={19} />
             </button>
             <span className="dialog-mark" aria-hidden="true">S</span>
-            <h2 id="dialog-title">{placeholderCopy[dialog].title}</h2>
-            <p id="dialog-description">{placeholderCopy[dialog].message}</p>
+            <h2 id="dialog-title">{contactCopy.title}</h2>
+            <p id="dialog-description">{contactCopy.message}</p>
             <button
               className="button button-primary dialog-button"
-              onClick={() => setDialog(null)}
+              onClick={() => setContactOpen(false)}
               type="button"
             >
               Got it

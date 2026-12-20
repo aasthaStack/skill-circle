@@ -1,9 +1,11 @@
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import Brand from './Brand.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 
-function Navbar({ onLogin, onJoin }) {
+function Navbar({ onLogin, onJoin, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { user, loading } = useAuth()
 
   function closeMenu() {
     setMenuOpen(false)
@@ -30,12 +32,23 @@ function Navbar({ onLogin, onJoin }) {
             <a href="#about" onClick={closeMenu}>About Us</a>
           </div>
           <div className="nav-actions">
-            <button className="login-link" onClick={() => { closeMenu(); onLogin() }} type="button">
-              Login
-            </button>
-            <button className="button button-small button-primary" onClick={() => { closeMenu(); onJoin() }} type="button">
-              Sign Up <span aria-hidden="true">↗</span>
-            </button>
+            {!loading && user ? (
+              <>
+                <span className="nav-user">Hi, {user.name}</span>
+                <button className="button button-small button-primary" onClick={() => { closeMenu(); onLogout() }} type="button">
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="login-link" onClick={() => { closeMenu(); onLogin() }} type="button">
+                  Login
+                </button>
+                <button className="button button-small button-primary" onClick={() => { closeMenu(); onJoin() }} type="button">
+                  Sign Up <span aria-hidden="true">↗</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </nav>

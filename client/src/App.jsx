@@ -9,6 +9,7 @@ import WhySkillCircle from './components/WhySkillCircle.jsx'
 import CallToAction from './components/CallToAction.jsx'
 import Footer from './components/Footer.jsx'
 import { LoginPage, RegisterPage } from './pages/AuthPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 import { useAuth } from './context/AuthContext.jsx'
 
 const contactCopy = {
@@ -97,6 +98,7 @@ function App() {
         />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Routes>
 
       {contactOpen && (

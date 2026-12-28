@@ -6,6 +6,7 @@ import helmet from 'helmet'
 import mongoose from 'mongoose'
 import { connectDatabase } from './config/db.js'
 import authRoutes from './routes/authRoutes.js'
+import userRoutes from './routes/userRoutes.js'
 
 const app = express()
 
@@ -13,6 +14,7 @@ app.use(helmet())
 app.use(express.json({ limit: '20kb' }))
 app.use(cookieParser())
 app.use('/api/auth', authRoutes)
+app.use('/api/users', userRoutes)
 
 app.use((error, req, res, next) => {
   if (error instanceof SyntaxError && 'body' in error) {

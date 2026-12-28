@@ -21,6 +21,40 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: '',
+    },
+    location: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: '',
+    },
+    profilePictureUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    profilePicturePublicId: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    interests: {
+      type: [{ type: String, trim: true, maxlength: 50 }],
+      default: [],
+    },
+    skillsOffered: {
+      type: [{ type: String, trim: true, maxlength: 50 }],
+      default: [],
+    },
+    skillsWanted: {
+      type: [{ type: String, trim: true, maxlength: 50 }],
+      default: [],
+    },
   },
   { timestamps: true },
 )

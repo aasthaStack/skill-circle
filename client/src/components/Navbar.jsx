@@ -1,5 +1,6 @@
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Brand from './Brand.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
@@ -35,6 +36,7 @@ function Navbar({ onLogin, onJoin, onLogout }) {
             {!loading && user ? (
               <>
                 <span className="nav-user">Hi, {user.name}</span>
+                <Link className="profile-nav-link" to="/profile" onClick={closeMenu}>Profile</Link>
                 <button className="button button-small button-primary" onClick={() => { closeMenu(); onLogout() }} type="button">
                   Logout
                 </button>
